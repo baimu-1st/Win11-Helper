@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ThumbProbe3</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\ThumbWarm\Core\ShellThumbnail.cs" Link="Core\ShellThumbnail.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ThumbProbe</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ThumbWarm\Core\ShellThumbnail.cs" Link="Core\ShellThumbnail.cs" />
+    <Compile Include="..\ThumbWarm\Core\WarmEngine.cs" Link="Core\WarmEngine.cs" />
+    <Compile Include="..\ThumbWarm\Core\AppState.cs" Link="Core\AppState.cs" />
+    <Compile Include="..\ThumbWarm\Core\StaWorkQueue.cs" Link="Core\StaWorkQueue.cs" />
+  </ItemGroup>
+
+</Project>

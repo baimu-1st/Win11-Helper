@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Win11 工具箱 · 交互稿 v1</title>
+<style>
+:root{
+  --bg:#1b1b1b;
+  --surface:#262626;
+  --surface-2:#2e2e2e;
+  --surface-3:#363636;
+  --line:rgba(255,255,255,.075);
+  --line-strong:rgba(255,255,255,.14);
+  --text:#f2f2f2;
+  --text-2:#a6a6a6;
+  --text-3:#767676;
+  --accent:#60cdff;
+  --accent-dim:rgba(96,205,255,.14);
+  --green:#6ccb5f;
+  --amber:#ffcf4d;
+  --red:#ff8b8b;
+  --radius:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:#111;
+  font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:var(--text);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+svg{display:block}
+
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+
+.win{
+  width:1220px;height:800px;
+  background:var(--bg);
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 32px 80px rgba(0,0,0,.72),0 0 0 1px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+
+/* ---------- 标题栏 ---------- */
+.titlebar{
+  height:44px;flex:0 0 44px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding-left:14px;
+  border-bottom:1px solid var(--line);
+  user-select:none;
+}
+.tb-left{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text-2)}
+.logo{
+  width:20px;height:20px;border-radius:5px;
+  background:linear-gradient(135deg,#4cc2ff,#2a7fd4);
+  display:grid;place-items:center;
+  font-size:10px;font-weight:700;color:#08131d;
+}
+.tb-btns{display:flex;height:100%}
+.tb-btns button{
+  width:46px;height:100%;display:grid;place-items:center;
+  color:var(--text-2);transition:background .12s;
+}
+.tb-btns button:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.tb-btns button.close:hover{background:#c42b1c;color:#fff}
+
+/* ---------- 视口 ---------- */
+.viewport{flex:1;overflow-y:auto;overflow-x:hidden}
+.viewport::-webkit-scrollbar{width:12px}
+.viewport::-webkit-scrollbar-track{background:transparent}
+.viewport::-webkit-scrollbar-thumb{
+  background:rgba(255,255,255,.16);border-radius:6px;
+  border:4px solid transparent;background-clip:content-box;
+}
+.viewport::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28);background-clip:content-box}
+
+.page{display:none;padding:26px 32px 36px;animation:fade .18s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- 页头 ---------- */
+.pagehead{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.back{
+  width:32px;height:32px;border-radius:var(--radius);
+  display:grid;place-items:center;
+  color:var(--text-2);
+  border:1px solid transparent;
+  transition:.12s;
+}
+.back:hover{background:var(--surface-2);color:var(--text);border-color:var(--line)}
+.pagehead h1{font-size:22px;font-weight:600;letter-spacing:-.2px}
+.pagehead .spacer{flex:1}
+.crumb{font-size:12px;color:var(--text-3)}
+
+.h1-plain{font-size:26px;font-weight:600;letter-spacing:-.4px;margin-bottom:4px}
+.sub{font-size:13px;color:var(--text-2);margin-bottom:28px}
+
+/* ---------- 区块 ---------- */
+.section{margin-bottom:30px}
+.section-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.section-head h2{font-size:14px;font-weight:600;color:var(--text)}
+.section-head .count{font-size:12px;color:var(--text-3)}
+.section-head .spacer{flex:1}
+.linkbtn{font-size:12.5px;color:var(--accent);padding:4px 8px;border-radius:6px}
+.linkbtn:hover{background:var(--accent-dim)}
+
+/* ---------- 快速启动 ---------- */
+.quick-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.quick{
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  padding:16px 6px 13px;border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:var(--surface);
+  transition:.13s;
+}
+.quick:hover{background:var(--surface-2);border-color:var(--line-strong);transform:translateY(-1px)}
+.quick:active{transform:translateY(0);background:var(--surface-3)}
+.quick-ico{
+  width:38px;height:38px;border-radius:9px;
+  display:grid;place-items:center;
+  background:var(--surface-3);color:var(--accent);
+}
+.quick-name{font-size:11.5px;color:var(--text-2);text-align:center;line-height:1.3}
+.quick:hover .quick-name{color:var(--text)}
+
+/* ---------- 功能模块卡片 ---------- */
+.mod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mod{
+  display:flex;align-items:center;gap:13px;
+  padding:16px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--surface);
+  text-align:left;transition:.13s;position:relative;min-height:104px;
+}
+.mod:hover{background:var(--surface-2);border-color:var(--line-strong)}
+.mod-ico{
+  width:40px;height:40px;flex:0 0 40px;border-radius:10px;
+  display:grid;place-items:center;
+  background:linear-gradient(160deg,rgba(96,205,255,.18),rgba(96,205,255,.06));
+  color:var(--accent);
+}
+.mod-txt{flex:1;min-width:0}
+.mod-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.mod-desc{font-size:12px;color:var(--text-2);line-height:1.45}
+.mod-meta{font-size:11px;color:var(--text-3);margin-top:6px}
+.mod-chev{color:var(--text-3);opacity:0;transition:.13s}
+.mod:hover .mod-chev{opacity:1;color:var(--text-2)}
+.mod.add{
+  border-style:dashed;background:transparent;
+  align-items:center;justify-content:center;
+  color:var(--text-3);font-size:13px;gap:8px;
+}
+.mod.add:hover{color:var(--text-2);background:rgba(255,255,255,.025)}
+
+/* ---------- 工具条 ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.search{
+  flex:1;max-width:300px;height:34px;
+  display:flex;align-items:center;gap:8px;
+  padding:0 11px;border-radius:6px;
+  background:var(--surface);border:1px solid var(--line);
+  color:var(--text-3);
+}
+.search:focus-within{border-color:rgba(96,205,255,.5);background:var(--surface-2)}
+.search input{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text);font-size:13px;font-family:inherit;
+}
+.search input::placeholder{color:var(--text-3)}
+.btn{
+  height:34px;padding:0 15px;border-radius:6px;
+  font-size:13px;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:var(--surface);
+  color:var(--text);transition:.12s;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--line-strong)}
+.btn.primary{background:var(--accent);color:#06202e;border-color:transparent;font-weight:600}
+.btn.primary:hover{background:#7ad8ff}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{background:rgba(255,139,139,.1);border-color:rgba(255,139,139,.3)}
+.btn:disabled{opacity:.4;cursor:default}
+.spacer{flex:1}
+
+/* ---------- 表格 ---------- */
+.tablewrap{
+  border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;background:var(--surface);
+}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  height:36px;padding:0 14px;text-align:left;
+  font-size:11.5px;font-weight:600;color:var(--text-3);
+  letter-spacing:.3px;background:rgba(255,255,255,.022);
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:1;
+}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.045);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.035)}
+td{padding:0 14px;height:40px;vertical-align:middle}
+.combo{font-family:"Cascadia Mono","Consolas",monospace;font-size:12.5px;color:var(--text)}
+.combo .k{
+  display:inline-block;padding:2px 6px;margin-right:3px;
+  border-radius:4px;background:var(--surface-3);
+  border-bottom:1.5px solid rgba(0,0,0,.45);
+  font-size:11.5px;line-height:1.5;
+}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
+.dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.dot.free{background:var(--green);box-shadow:0 0 6px rgba(108,203,95,.5)}
+.dot.known{background:var(--amber)}
+.dot.unknown{background:var(--text-3)}
+.owner{font-size:12.5px;color:var(--text-2);display:flex;align-items:center;gap:8px}
+.owner .app{color:var(--text)}
+.owner .pid{font-size:11px;color:var(--text-3);font-family:"Cascadia Mono",monospace}
+.rowact{display:flex;justify-content:flex-end}
+.mini{
+  height:26px;padding:0 10px;border-radius:5px;
+  font-size:12px;color:var(--text-2);
+  border:1px solid var(--line);
+}
+.mini:hover{background:var(--surface-3);color:var(--text);border-color:var(--line-strong)}
+.mini.acc{color:var(--accent);border-color:rgba(96,205,255,.3)}
+.mini.acc:hover{background:var(--accent-dim)}
+
+/* ---------- 监听横幅 ---------- */
+.listenbar{
+  display:none;align-items:center;gap:12px;
+  padding:13px 16px;margin-bottom:14px;border-radius:var(--radius);
+  background:linear-gradient(90deg,rgba(96,205,255,.16),rgba(96,205,255,.05));
+  border:1px solid rgba(96,205,255,.32);
+}
+.listenbar.on{display:flex}
+.pulse{
+  width:9px;height:9px;border-radius:50%;background:var(--accent);
+  animation:pulse 1.4s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(96,205,255,.5)}50%{opacity:.5;box-shadow:0 0 0 7px rgba(96,205,255,0)}}
+.listenbar .txt{font-size:13px}
+.listenbar .txt b{font-weight:600}
+.listenbar .hint{font-size:11.5px;color:var(--text-2);margin-top:3px}
+
+.result{
+  display:none;padding:14px 16px;margin-bottom:14px;border-radius:var(--radius);
+  background:var(--surface);border:1px solid rgba(108,203,95,.35);
+  animation:fade .2s;
+}
+.result.on{display:block}
+.result .rline{display:flex;align-items:center;gap:14px}
+.result .res-key{font-family:"Cascadia Mono",monospace;font-size:13px;color:var(--accent)}
+.result .res-arrow{color:var(--text-3)}
+.result .res-app{font-size:14px;font-weight:600}
+.result .res-path{
+  margin-top:8px;font-size:11.5px;color:var(--text-3);
+  font-family:"Cascadia Mono",Consolas,monospace;
+  word-break:break-all;
+}
+
+/* ---------- Tab ---------- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tab{
+  padding:9px 14px;font-size:13px;color:var(--text-2);
+  border-bottom:2px solid transparent;margin-bottom:-1px;transition:.12s;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+
+/* ---------- 分组列表 ---------- */
+.group{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--surface);margin-bottom:10px;overflow:hidden;
+}
+.group-head{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 14px;cursor:pointer;user-select:none;
+  transition:background .1s;
+}
+.group-head:hover{background:rgba(255,255,255,.03)}
+.group-head .chev{color:var(--text-3);transition:transform .15s}
+.group.collapsed .chev{transform:rotate(-90deg)}
+.group.collapsed .group-body{display:none}
+.group-name{font-size:13px;font-weight:600}
+.group-hint{font-size:11.5px;color:var(--text-3)}
+.group-body{border-top:1px solid var(--line)}
+
+.menurow{
+  display:flex;align-items:center;gap:12px;
+  padding:0 14px;height:44px;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  transition:background .1s;
+}
+.menurow:last-child{border-bottom:none}
+.menurow:hover{background:rgba(255,255,255,.03)}
+.menurow.off .m-name{color:var(--text-3);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.menurow.off .m-ico{opacity:.4}
+.m-ico{
+  width:26px;height:26px;flex:0 0 26px;border-radius:6px;
+  background:var(--surface-3);display:grid;place-items:center;
+  color:var(--text-2);
+}
+.m-info{flex:1;min-width:0}
+.m-name{font-size:13px;display:flex;align-items:center;gap:8px}
+.m-desc{font-size:11px;color:var(--text-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{
+  font-size:10px;padding:1.5px 6px;border-radius:4px;
+  background:rgba(255,255,255,.07);color:var(--text-2);font-weight:500;
+}
+.tag.warn{background:rgba(255,207,77,.14);color:var(--amber)}
+
+/* 开关 */
+.switch{
+  width:40px;height:20px;flex:0 0 40px;border-radius:10px;
+  background:rgba(255,255,255,.18);position:relative;
+  transition:background .16s;border:1px solid rgba(255,255,255,.1);
+}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;
+  width:14px;height:14px;border-radius:50%;
+  background:#fff;transition:transform .16s;
+}
+.switch.on{background:var(--accent);border-color:transparent}
+.switch.on::after{transform:translateX(20px);background:#08131d}
+
+/* ---------- 底部状态条 ---------- */
+.statusbar{
+  display:flex;align-items:center;gap:14px;
+  padding:11px 16px;margin-top:14px;
+  border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--line);
+  font-size:12px;color:var(--text-2);
+}
+.statusbar b{color:var(--text);font-weight:600}
+
+/* ---------- 快捷启动编辑 ---------- */
+.qedit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.qedit{
+  display:flex;align-items:center;gap:12px;padding:14px;
+  border-radius:var(--radius);border:1px solid var(--line);
+  background:var(--surface);position:relative;
+}
+.qedit .q-ico{
+  width:36px;height:36px;flex:0 0 36px;border-radius:9px;
+  background:var(--surface-3);display:grid;place-items:center;color:var(--accent);
+}
+.qedit .q-name{font-size:13px;font-weight:500}
+.qedit .q-mode{font-size:11px;color:var(--text-3);margin-top:3px}
+.qdel{
+  position:absolute;top:6px;right:6px;width:22px;height:22px;
+  border-radius:5px;display:grid;place-items:center;
+  color:var(--text-3);opacity:0;transition:.12s;
+}
+.qedit:hover .qdel{opacity:1}
+.qdel:hover{background:rgba(255,139,139,.14);color:var(--red)}
+.qedit.add{
+  border-style:dashed;justify-content:center;color:var(--text-3);
+  font-size:13px;background:transparent;
+}
+.qedit.add:hover{background:rgba(255,255,255,.025);color:var(--text-2)}
+.tip{
+  margin-top:16px;font-size:12px;color:var(--text-3);
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ---------- 备份 ---------- */
+.bkrow{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.bkrow:last-child{border-bottom:none}
+.bk-when{font-size:13px}
+.bk-meta{font-size:11.5px;color:var(--text-3);margin-top:3px}
+
+/* ---------- 拖拽 ---------- */
+[data-sortable]{cursor:grab;user-select:none}
+[data-sortable]:active{cursor:grabbing}
+[data-sortable].dragging{opacity:.3;transform:scale(.97);transition:none}
+.drag-hint{
+  font-size:11px;color:var(--text-3);display:inline-flex;align-items:center;gap:5px;
+  white-space:nowrap;
+}
+.drag-hint svg{opacity:.7}
+
+/* ---------- 菜单项删除 ---------- */
+.m-del{
+  width:26px;height:26px;flex:0 0 26px;border-radius:6px;
+  display:grid;place-items:center;color:var(--text-3);
+  opacity:0;transition:.12s;
+}
+.menurow:hover .m-del{opacity:1}
+.m-del:hover{background:rgba(255,139,139,.14);color:var(--red)}
+.tag.dead{background:rgba(255,139,139,.13);color:var(--red)}
+
+/* ---------- 模态 ---------- */
+.modal-mask{
+  position:fixed;inset:0;z-index:200;display:none;
+  place-items:center;background:rgba(0,0,0,.5);
+  backdrop-filter:blur(2px);
+}
+.modal-mask.on{display:grid}
+.modal{
+  width:430px;padding:22px 24px;border-radius:10px;
+  background:#2b2b2b;border:1px solid var(--line-strong);
+  box-shadow:0 26px 64px rgba(0,0,0,.7);
+  animation:pop .15s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.modal p{font-size:12.5px;color:var(--text-2);line-height:1.65}
+.modal .mname{color:var(--text);font-weight:600}
+.modal .warnbox{
+  margin-top:12px;padding:10px 12px;border-radius:6px;
+  background:rgba(255,139,139,.08);border:1px solid rgba(255,139,139,.24);
+  font-size:11.5px;color:#ffb3b3;line-height:1.6;
+}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.btn.solid-danger{background:#c42b1c;color:#fff;border-color:transparent;font-weight:600}
+.btn.solid-danger:hover{background:#d63a2a}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;bottom:44px;left:50%;transform:translate(-50%,14px);
+  padding:10px 18px;border-radius:8px;
+  background:#3a3a3a;border:1px solid var(--line-strong);
+  font-size:13px;color:var(--text);
+  box-shadow:0 8px 28px rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:.2s;
+  display:flex;align-items:center;gap:9px;z-index:99;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .ok{color:var(--green)}
+
+.footnote{font-size:11.5px;color:#5a5a5a}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="win">
+
+  <div class="titlebar">
+    <div class="tb-left">
+      <div class="logo">W</div>
+      <span>Win11 工具箱</span>
+    </div>
+    <div class="tb-btns">
+      <button title="最小化"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button title="最大化"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button>
+      <button class="close" title="关闭"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+
+    <!-- ============ 首页 ============ -->
+    <section class="page active" id="page-home">
+      <div class="h1-plain">首页</div>
+      <div class="sub">常用入口一键直达，功能模块点开即用</div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>快速启动</h2>
+          <span class="count">8 项</span>
+          <span class="drag-hint">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M5.5 2v12M10.5 2v12M2 5.5h12M2 10.5h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            按住拖动可排序
+          </span>
+          <span class="spacer"></span>
+          <button class="linkbtn" onclick="go('qedit')">编辑</button>
+        </div>
+        <div class="quick-grid" id="quickGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>功能模块</h2>
+          <span class="count">3 个</span>
+          <span class="drag-hint">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M5.5 2v12M10.5 2v12M2 5.5h12M2 10.5h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            按住拖动可排序
+          </span>
+        </div>
+        <div class="mod-grid" id="modGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 全局热键 ============ -->
+    <section class="page" id="page-hotkeys">
+      <div class="pagehead">
+        <button class="back" onclick="go('home')" title="返回首页">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 2.5L4.5 8l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h1>全局热键</h1>
+        <span class="spacer"></span>
+        <button class="btn" onclick="toast('已重新扫描全部组合键')">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 8a5.5 5.5 0 1 1-1.9-4.2M13.5 1.5v3h-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          重新扫描
+        </button>
+        <button class="btn primary" id="listenBtn" onclick="startListen()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v6l3.5 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/></svg>
+          开始监听
+        </button>
+      </div>
+
+      <div class="listenbar" id="listenbar">
+        <span class="pulse"></span>
+        <div style="flex:1">
+          <div class="txt">监听中 · 已注入 <b>47</b> 个进程 · 现在按下任意快捷键</div>
+          <div class="hint">监听会话结束后自动卸载钩子。部分受保护进程可能无法注入，会出现漏检。</div>
+        </div>
+        <button class="btn" onclick="simulateKey()">模拟按键</button>
+        <button class="btn danger" onclick="stopListen()">停止监听</button>
+      </div>
+
+      <div class="result" id="result">
+        <div class="rline">
+          <span class="res-key">Ctrl + Shift + S</span>
+          <span class="res-arrow">→</span>
+          <span class="res-app">Snipaste</span>
+          <span class="pid" style="font-size:11px;color:var(--text-3);font-family:'Cascadia Mono',monospace">PID 18324</span>
+          <span class="spacer"></span>
+          <button class="btn" onclick="toast('已在资源管理器中定位该文件')">打开所在文件夹</button>
+        </div>
+        <div class="res-path">C:\Program Files\Snipaste\Snipaste.exe</div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <input placeholder="搜索组合键或应用名" oninput="filterHotkeys(this.value)">
+        </div>
+        <button class="btn" onclick="toast('筛选：全部')">全部 ▾</button>
+        <span class="spacer"></span>
+        <span style="font-size:12px;color:var(--text-3)">共 20 项 · 已占用 16 · 空闲 4</span>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:280px">组合键</th>
+              <th style="width:130px">状态</th>
+              <th>占用者</th>
+              <th style="width:110px"></th>
+            </tr>
+          </thead>
+          <tbody id="hotkeyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ 右键菜单 ============ -->
+    <section class="page" id="page-menu">
+      <div class="pagehead">
+        <button class="back" onclick="go('home')" title="返回首页">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 2.5L4.5 8l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h1>右键菜单</h1>
+        <span class="spacer"></span>
+        <button class="btn" onclick="toast('已导出注册表快照：contextmenu-2026-11-27-1842.reg')">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l-3-3m3 3l3-3M2.5 11.5v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          导出快照
+        </button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,'tab-modern')">新式菜单</button>
+        <button class="tab" onclick="switchTab(this,'tab-classic')">经典菜单</button>
+        <button class="tab" onclick="switchTab(this,'tab-backup')">备份与还原</button>
+      </div>
+
+      <!-- 新式 -->
+      <div id="tab-modern">
+        <div class="group">
+          <div class="group-head" onclick="this.parentNode.classList.toggle('collapsed')">
+            <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="group-name">文件</span>
+            <span class="group-hint">HKEY_CLASSES_ROOT\*\shellex · 7 项</span>
+          </div>
+          <div class="group-body" id="menuModernFile"></div>
+        </div>
+
+        <div class="group">
+          <div class="group-head" onclick="this.parentNode.classList.toggle('collapsed')">
+            <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="group-name">文件夹背景</span>
+            <span class="group-hint">Directory\Background\shellex · 4 项</span>
+          </div>
+          <div class="group-body" id="menuModernBg"></div>
+        </div>
+      </div>
+
+      <!-- 经典 -->
+      <div id="tab-classic" style="display:none">
+        <div class="group">
+          <div class="group-head" onclick="this.parentNode.classList.toggle('collapsed')">
+            <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="group-name">文件夹</span>
+            <span class="group-hint">Directory\shellex\ContextMenuHandlers · 5 项</span>
+          </div>
+          <div class="group-body" id="menuClassicDir"></div>
+        </div>
+      </div>
+
+      <!-- 备份 -->
+      <div id="tab-backup" style="display:none">
+        <div class="group">
+          <div class="group-body" id="backupList"></div>
+        </div>
+        <div class="tip">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          每次改动前自动生成快照。还原会覆盖当前屏蔽状态，不影响第三方软件自身文件。
+        </div>
+      </div>
+
+      <div class="statusbar">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.8l5.2 2v4.4c0 3-2.2 5.2-5.2 6-3-.8-5.2-3-5.2-6V3.8l5.2-2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        <span>已屏蔽 <b id="statBlocked">6</b> 项</span>
+        <span style="color:var(--line-strong)">·</span>
+        <span>发现 <b id="statDead" style="color:var(--red)">1</b> 项失效（应用已删除）</span>
+        <span class="spacer"></span>
+        <button class="btn danger" onclick="cleanDead()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 8.2a1 1 0 0 0 1 .8h3.8a1 1 0 0 0 1-.8l.6-8.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          清理失效项
+        </button>
+        <button class="btn" onclick="toast('已还原到最近一次快照，重启资源管理器后生效')">还原到最近快照</button>
+      </div>
+    </section>
+
+    <!-- ============ 快捷启动编辑 ============ -->
+    <section class="page" id="page-qedit">
+      <div class="pagehead">
+        <button class="back" onclick="go('home')" title="返回首页">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 2.5L4.5 8l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h1>快捷启动</h1>
+        <span class="spacer"></span>
+        <button class="btn primary" onclick="toast('已保存')">保存</button>
+      </div>
+
+      <div class="qedit-grid" id="qeditGrid"></div>
+
+      <div class="tip">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l-3-3m3 3l3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 13.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        支持把 exe、快捷方式、文件夹直接拖进窗口添加；卡片之间按住拖动可排序；勾选「管理员运行」会以 runas 方式启动（必弹 UAC）。
+      </div>
+    </section>
+
+  </div>
+</div>
+<div class="footnote">交互稿 v1 · 仅演示布局与交互，无实际功能</div>
+</div>
+
+<div class="modal-mask" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3 id="modalTitle">永久删除右键菜单项</h3>
+    <p>将移除 <span class="mname" id="modalName"></span> 在注册表中的右键菜单项。</p>
+    <div class="warnbox">
+      这是真正写入注册表的删除，不是屏蔽。删除前会自动生成快照，可在「备份与还原」中恢复。
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn solid-danger" id="modalOk" onclick="runModal()">永久删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ok">✓</span><span id="toastMsg"></span></div>
+
+<script>
+/* ---------------- 图标 ---------------- */
+const I = {
+  term:'<path d="M2.5 3.5h11v9h-11z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 6.5l2 2-2 2M8.5 10.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+  ps:'<path d="M6.5 5L10 8l-3.5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 4.2A2.2 2.2 0 0 1 4.2 2h7.6A2.2 2.2 0 0 1 14 4.2v7.6a2.2 2.2 0 0 1-2.2 2.2H4.2A2.2 2.2 0 0 1 2 11.8z" stroke="currentColor" stroke-width="1.3"/>',
+  sliders:'<path d="M3 5h10M3 11h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="5" r="1.8" fill="currentColor"/><circle cx="10.5" cy="11" r="1.8" fill="currentColor"/>',
+  activity:'<path d="M2 8.5h2.5L6.5 4l2.5 8 2-5.5H14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  server:'<rect x="2.2" y="2.6" width="11.6" height="4.6" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="2.2" y="8.8" width="11.6" height="4.6" rx="1.2" stroke="currentColor" stroke-width="1.3"/><circle cx="4.6" cy="4.9" r=".9" fill="currentColor"/><circle cx="4.6" cy="11.1" r=".9" fill="currentColor"/>',
+  reg:'<ellipse cx="8" cy="4" rx="5" ry="2" stroke="currentColor" stroke-width="1.3"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4" stroke="currentColor" stroke-width="1.3"/><path d="M3 8c0 1.1 2.2 2 5 2s5-.9 5-2" stroke="currentColor" stroke-width="1.3"/>',
+  disk:'<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/>',
+  keyboard:'<rect x="1.8" y="4.2" width="12.4" height="7.6" rx="1.6" stroke="currentColor" stroke-width="1.3"/><path d="M4 6.8h.01M6.6 6.8h.01M9.4 6.8h.01M12 6.8h.01M5 9.4h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  list:'<path d="M6 4.5h7M6 8h7M6 11.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="3" cy="4.5" r=".9" fill="currentColor"/><circle cx="3" cy="8" r=".9" fill="currentColor"/><circle cx="3" cy="11.5" r=".9" fill="currentColor"/>',
+  image:'<rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="5.6" cy="6.4" r="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M2.6 11.4l3.2-3 2.4 2.2 3-3.4 2.2 2.4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+  grid:'<rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1" stroke="currentColor" stroke-width="1.3"/>',
+  chev:'<path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  plus:'<path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  folder:'<path d="M2 5.2A1.7 1.7 0 0 1 3.7 3.5h2.4l1.4 1.6h4.8A1.7 1.7 0 0 1 14 6.8v5A1.7 1.7 0 0 1 12.3 13.5H3.7A1.7 1.7 0 0 1 2 11.8z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+  cloud:'<path d="M4.6 12.2A2.9 2.9 0 0 1 4.4 6.4a3.6 3.6 0 0 1 6.9-.6 2.4 2.4 0 0 1 .5 6.4z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+  trash:'<path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 8.2a1 1 0 0 0 1 .8h3.8a1 1 0 0 0 1-.8l.6-8.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none">${I[n]||I.grid}</svg>`;
+
+/* ---------------- 路由 ---------------- */
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el){el.classList.add('active');}
+  document.getElementById('viewport').scrollTop=0;
+}
+function switchTab(btn,id){
+  const bar=btn.parentNode;
+  bar.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['tab-modern','tab-classic','tab-backup'].forEach(t=>{
+    const d=document.getElementById(t); if(d) d.style.display = (t===id?'block':'none');
+  });
+}
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ---------------- 首页数据 ---------------- */
+const quicks=[
+  {n:'CMD 管理员',i:'term',m:'管理员'},
+  {n:'PowerShell',i:'ps',m:'管理员'},
+  {n:'Windows 终端',i:'term',m:'普通'},
+  {n:'控制面板',i:'sliders',m:'普通'},
+  {n:'任务管理器',i:'activity',m:'普通'},
+  {n:'服务',i:'server',m:'管理员'},
+  {n:'注册表编辑器',i:'reg',m:'普通'},
+  {n:'磁盘管理',i:'disk',m:'管理员'}
+];
+
+const mods=[
+  {t:'全局热键',d:'查看快捷键占用，按一下键揪出占用者',i:'keyboard',meta:'20 个组合键 · 16 项已占用',go:'hotkeys'},
+  {t:'右键菜单',d:'屏蔽或永久删除菜单项，可一键还原',i:'list',meta:'12 项已屏蔽 · 1 项失效',go:'menu'},
+  {t:'缩略图预热',d:'为 Z 盘媒体库预生成系统缩略图',i:'image',meta:'上次 1,842 张 · 47 秒',go:'home'}
+];
+
+function renderQuicks(){
+  document.getElementById('quickGrid').innerHTML=quicks.map((q,i)=>
+    `<div class="quick" data-sortable draggable="true" data-id="${i}" onclick="launch(this)">
+       <span class="quick-ico">${ic(q.i,20)}</span>
+       <span class="quick-name">${q.n}</span>
+     </div>`).join('');
+}
+
+function renderMods(){
+  document.getElementById('modGrid').innerHTML=mods.map(m=>
+    `<div class="mod" data-sortable draggable="true" onclick="go('${m.go}')">
+       <div class="mod-ico">${ic(m.i,22)}</div>
+       <div class="mod-txt">
+         <div class="mod-title">${m.t}</div>
+         <div class="mod-desc">${m.d}</div>
+         <div class="mod-meta">${m.meta}</div>
+       </div>
+       <div class="mod-chev">${ic('chev',14)}</div>
+     </div>`).join('')
+   +`<div class="mod add" onclick="toast('把模块放进 Modules/ 目录即可自动注册')">
+       <span>${ic('plus',16)}</span><span>添加模块</span>
+     </div>`;
+}
+
+function launch(el){
+  const q=quicks[+el.dataset.id];
+  toast(`已启动 ${q.n}${q.m==='管理员'?'（提权，UAC 确认中）':''}`);
+}
+
+/* 通用拖拽排序：任意 grid 容器，子元素带 data-sortable */
+function makeSortable(container){
+  let dragEl=null;
+  container.addEventListener('dragstart',e=>{
+    const el=e.target.closest('[data-sortable]');
+    if(!el) return;
+    dragEl=el;
+    el.classList.add('dragging');
+    e.dataTransfer.effectAllowed='move';
+    try{e.dataTransfer.setData('text/plain','');}catch(_){}
+  });
+  container.addEventListener('dragend',()=>{
+    if(!dragEl) return;
+    dragEl.classList.remove('dragging');
+    dragEl=null;
+    toast('顺序已保存');
+  });
+  container.addEventListener('dragover',e=>{
+    if(!dragEl) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect='move';
+    const over=e.target.closest('[data-sortable]');
+    if(!over||over===dragEl||over.parentNode!==container) return;
+    const kids=[...container.children].filter(n=>n.dataset && n.dataset.sortable!==undefined);
+    const a=kids.indexOf(dragEl), b=kids.indexOf(over);
+    if(a<0||b<0||a===b) return;
+    if(a<b) container.insertBefore(dragEl,over.nextSibling);
+    else container.insertBefore(dragEl,over);
+  });
+}
+
+renderQuicks();
+renderMods();
+makeSortable(document.getElementById('quickGrid'));
+makeSortable(document.getElementById('modGrid'));
+makeSortable(document.getElementById('qeditGrid'));
+
+/* ---------------- 热键数据 ---------------- */
+const hotkeys=[
+  {k:['Ctrl','Shift','S'],s:'known',app:'Snipaste',pid:'18324',path:'C:\\Program Files\\Snipaste\\Snipaste.exe'},
+  {k:['Win','Shift','S'],s:'known',app:'系统截图工具',pid:'—',path:'C:\\Windows\\System32\\SnippingTool.exe'},
+  {k:['Win','V'],s:'known',app:'系统剪贴板',pid:'—',path:'C:\\Windows\\System32\\explorer.exe'},
+  {k:['Ctrl','Alt','A'],s:'known',app:'微信',pid:'9428',path:'C:\\Program Files\\Tencent\\WeChat\\WeChat.exe'},
+  {k:['Ctrl','Shift','A'],s:'known',app:'QQ',pid:'6120',path:'C:\\Program Files\\Tencent\\QQNT\\QQ.exe'},
+  {k:['Alt','Q'],s:'known',app:'网易云音乐',pid:'15200',path:'C:\\Program Files\\NetEase\\CloudMusic\\cloudmusic.exe'},
+  {k:['Win','Space'],s:'known',app:'输入法切换',pid:'—',path:'C:\\Windows\\System32\\ctfmon.exe'},
+  {k:['Ctrl','Shift','Esc'],s:'known',app:'任务管理器',pid:'—',path:'C:\\Windows\\System32\\Taskmgr.exe'},
+  {k:['Win','E'],s:'known',app:'资源管理器',pid:'—',path:'C:\\Windows\\explorer.exe'},
+  {k:['Win','D'],s:'known',app:'系统桌面',pid:'—',path:'C:\\Windows\\explorer.exe'},
+  {k:['Alt','Tab'],s:'known',app:'系统切换',pid:'—',path:'C:\\Windows\\explorer.exe'},
+  {k:['Ctrl','Alt','S'],s:'unknown',app:'未知',pid:'',path:''},
+  {k:['Ctrl','Shift','X'],s:'unknown',app:'未知',pid:'',path:''},
+  {k:['Alt','`'],s:'unknown',app:'未知',pid:'',path:''},
+  {k:['Win','Alt','R'],s:'known',app:'Xbox Game Bar',pid:'7712',path:'C:\\Program Files\\WindowsApps\\GameBar.exe'},
+  {k:['Ctrl','Shift','N'],s:'unknown',app:'未知',pid:'',path:''},
+  {k:['Ctrl','Shift','V'],s:'free',app:'',pid:'',path:''},
+  {k:['Win','Shift','V'],s:'free',app:'',pid:'',path:''},
+  {k:['Ctrl','Alt','N'],s:'free',app:'',pid:'',path:''},
+  {k:['Alt','F1'],s:'free',app:'',pid:'',path:''}
+];
+
+const stateMap={
+  known:['known','已占用'],
+  unknown:['unknown','已占用 · 未知'],
+  free:['free','空闲']
+};
+
+function renderHotkeys(list){
+  document.getElementById('hotkeyBody').innerHTML=list.map((h,idx)=>{
+    const st=stateMap[h.s];
+    const combo=h.k.map(k=>`<span class="k">${k}</span>`).join('');
+    let owner;
+    if(h.s==='free'){
+      owner=`<span style="color:var(--text-3)">—</span>`;
+    }else if(h.s==='unknown'){
+      owner=`<span class="owner"><span style="color:var(--text-3)">无法从静态列表确定</span></span>`;
+    }else{
+      owner=`<span class="owner"><span class="app">${h.app}</span><span class="pid">${h.pid&&h.pid!=='—'?'PID '+h.pid:''}</span></span>`;
+    }
+    const act=h.s==='free'
+      ? `<button class="mini" onclick="toast('已复制组合键')">复制</button>`
+      : `<button class="mini acc" onclick="${h.s==='known'?`toast('已定位 ${h.path}')`:'startListen()'}">${h.s==='known'?'定位文件':'监听定位'}</button>`;
+    return `<tr>
+      <td><span class="combo">${combo}</span></td>
+      <td><span class="state"><span class="dot ${st[0]}"></span>${st[1]}</span></td>
+      <td>${owner}</td>
+      <td><div class="rowact">${act}</div></td>
+    </tr>`;
+  }).join('');
+}
+renderHotkeys(hotkeys);
+
+function filterHotkeys(q){
+  q=q.trim().toLowerCase();
+  if(!q) return renderHotkeys(hotkeys);
+  renderHotkeys(hotkeys.filter(h=>
+    h.k.join('+').toLowerCase().includes(q) || (h.app||'').toLowerCase().includes(q)
+  ));
+}
+
+/* ---------------- 监听模拟 ---------------- */
+function startListen(){
+  document.getElementById('listenbar').classList.add('on');
+  document.getElementById('listenBtn').disabled=true;
+  document.getElementById('listenBtn').innerHTML='监听中…';
+  document.getElementById('result').classList.remove('on');
+  document.getElementById('viewport').scrollTop=0;
+}
+function stopListen(){
+  document.getElementById('listenbar').classList.remove('on');
+  document.getElementById('result').classList.remove('on');
+  const b=document.getElementById('listenBtn');
+  b.disabled=false;
+  b.innerHTML=`<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v6l3.5 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/></svg>开始监听`;
+  toast('监听会话已结束，钩子已卸载');
+}
+function simulateKey(){
+  document.getElementById('result').classList.add('on');
+  toast('捕获到热键投递目标');
+}
+
+/* ---------------- 右键菜单数据 ---------------- */
+const menuModernFile=[
+  {n:'使用 Snipaste 截图',d:'Snipaste',i:'image',on:true},
+  {n:'上传到百度网盘',d:'百度网盘',i:'cloud',on:true},
+  {n:'压缩为 ZIP 文件',d:'WinRAR',i:'folder',on:true,tag:'经典项'},
+  {n:'用 VS Code 打开',d:'Microsoft Corporation',i:'term',on:false},
+  {n:'添加到压缩文件…',d:'7-Zip',i:'folder',on:false},
+  {n:'扫描病毒',d:'Windows Defender',i:'reg',on:false},
+  {n:'固定到快速访问',d:'Windows',i:'list',on:false}
+];
+const menuModernBg=[
+  {n:'在此处打开终端',d:'Windows Terminal',i:'term',on:false},
+  {n:'新建文本文档',d:'Windows',i:'folder',on:false},
+  {n:'TortoiseGit',d:'TortoiseGit',i:'folder',on:false,tag:'经典项'},
+  {n:'显示更多选项',d:'Windows',i:'list',on:false,tag:'系统'}
+];
+const menuClassicDir=[
+  {n:'Git Bash Here',d:'Git for Windows',i:'term',on:false},
+  {n:'TortoiseSVN',d:'TortoiseSVN',i:'folder',on:false},
+  {n:'使用 Code 打开',d:'Microsoft Corporation',i:'term',on:false},
+  {n:'Everything 搜索',d:'voidtools',i:'list',on:false},
+  {n:'上传到坚果云',d:'坚果云（已卸载，注册表残留）',i:'cloud',on:true,dead:true}
+];
+
+const G={
+  mf:{el:'menuModernFile',items:menuModernFile},
+  mb:{el:'menuModernBg',items:menuModernBg},
+  cd:{el:'menuClassicDir',items:menuClassicDir}
+};
+
+function rowHTML(m,gi,idx){
+  let tags='';
+  if(m.dead) tags='<span class="tag dead">应用已删除</span>';
+  else if(m.tag) tags=`<span class="tag ${m.tag==='失效'?'warn':''}">${m.tag}</span>`;
+  return `<div class="menurow ${m.on?'':'off'}" data-k="${gi}-${idx}">
+    <div class="m-ico">${ic(m.i,14)}</div>
+    <div class="m-info">
+      <div class="m-name">${m.n}${tags}</div>
+      <div class="m-desc">${m.d}</div>
+    </div>
+    <button class="m-del" onclick="askDelete(this)" title="永久删除此项">${ic('trash',13)}</button>
+    <div class="switch ${m.on?'on':''}" onclick="toggleRow(this)"></div>
+  </div>`;
+}
+function refill(k){
+  const g=G[k];
+  document.getElementById(g.el).innerHTML=g.items.map((m,i)=>rowHTML(m,k,i)).join('');
+}
+function refillAll(){ Object.keys(G).forEach(refill); updateStats(); }
+
+function updateStats(){
+  let blocked=0,dead=0;
+  Object.values(G).forEach(g=>g.items.forEach(m=>{
+    if(!m.on) blocked++;
+    if(m.dead) dead++;
+  }));
+  document.getElementById('statBlocked').textContent=blocked;
+  document.getElementById('statDead').textContent=dead;
+}
+
+function toggleRow(el){
+  el.classList.toggle('on');
+  el.closest('.menurow').classList.toggle('off');
+  const on=el.classList.contains('on');
+  updateStats();
+  toast(on?'已恢复显示，重启资源管理器后生效':'已屏蔽，快照已保存');
+}
+
+/* ---------- 永久删除（模态确认） ---------- */
+let pendingAction=null;
+function openModal(title,name,okText,action){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalName').textContent=name;
+  document.getElementById('modalOk').textContent=okText;
+  pendingAction=action;
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('on');
+  pendingAction=null;
+}
+function runModal(){
+  const fn=pendingAction;
+  closeModal();
+  if(fn) fn();
+}
+function askDelete(el){
+  const row=el.closest('.menurow');
+  const parts=row.dataset.k.split('-');
+  const gi=parts[0], idx=+parts[1];
+  const item=G[gi].items[idx];
+  openModal('永久删除右键菜单项',`「${item.n}」`,'永久删除',()=>{
+    G[gi].items.splice(idx,1);
+    refill(gi);
+    updateStats();
+    toast('已永久删除，快照已保存到「备份与还原」');
+  });
+}
+function cleanDead(){
+  let count=0, names=[];
+  Object.values(G).forEach(g=>g.items.forEach(m=>{ if(m.dead){count++; names.push(m.n);} }));
+  if(!count){ toast('没有发现失效项'); return; }
+  openModal('清理失效右键菜单项',`${count} 项：${names.join('、')}`, `全部清理`, ()=>{
+    Object.values(G).forEach(g=>{ g.items=g.items.filter(m=>!m.dead); });
+    refillAll();
+    toast(`已清理 ${count} 项失效菜单，快照已保存`);
+  });
+}
+
+refillAll();
+
+/* ---------------- 备份 ---------------- */
+const backups=[
+  {t:'今天 18:42',m:'修改前自动备份 · 屏蔽 6 项 · 21 KB · contextmenu-2026-11-27-1842.reg'},
+  {t:'今天 18:31',m:'修改前自动备份 · 屏蔽 3 项 · 20 KB · contextmenu-2026-11-27-1831.reg'},
+  {t:'11-24 22:10',m:'手动备份 · 屏蔽 1 项 · 19 KB · contextmenu-2026-11-24-2210.reg'}
+];
+document.getElementById('backupList').innerHTML=backups.map(b=>
+  `<div class="bkrow">
+     <div style="flex:1">
+       <div class="bk-when">${b.t}</div>
+       <div class="bk-meta">${b.m}</div>
+     </div>
+     <button class="btn" onclick="toast('已还原到该快照')">还原</button>
+     <button class="btn" onclick="toast('已导出 .reg')">导出</button>
+   </div>`).join('');
+
+/* ---------------- 快捷启动编辑 ---------------- */
+const qedits=[
+  {n:'CMD 管理员',m:'runas · 提权',i:'term'},
+  {n:'PowerShell 管理员',m:'runas · 提权',i:'ps'},
+  {n:'Windows 终端',m:'普通启动',i:'term'},
+  {n:'控制面板',m:'普通启动',i:'sliders'},
+  {n:'任务管理器',m:'普通启动',i:'activity'},
+  {n:'服务',m:'runas · 提权',i:'server'},
+  {n:'注册表编辑器',m:'普通启动',i:'reg'},
+  {n:'磁盘管理',m:'普通启动',i:'disk'}
+];
+function renderQEdit(){
+  document.getElementById('qeditGrid').innerHTML=qedits.map((q,i)=>
+    `<div class="qedit" data-sortable draggable="true" data-id="${i}">
+       <div class="q-ico">${ic(q.i,18)}</div>
+       <div>
+         <div class="q-name">${q.n}</div>
+         <div class="q-mode">${q.m}</div>
+       </div>
+       <button class="qdel" onclick="delQ(this)" title="移除">${ic('trash',12)}</button>
+     </div>`).join('')
+   +`<div class="qedit add" onclick="toast('选择 exe 或拖入文件')"><span>${ic('plus',16)}</span><span>添加</span></div>`;
+}
+function delQ(el){
+  const id=+el.closest('.qedit').dataset.id;
+  qedits.splice(id,1);
+  renderQEdit();
+  toast('已移除');
+}
+renderQEdit();
+</script>
+</body>
+</html>

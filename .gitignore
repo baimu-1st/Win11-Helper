@@ -1,0 +1,22 @@
+# ===== 构建产物 =====
+[Bb]in/
+[Oo]bj/
+build/
+dist/
+pack/
+
+# ===== 运行时数据（日志、快照、临时文件） =====
+data/
+src/*/data/
+*.log
+
+# ===== 本地私有资料 =====
+_trash/
+reg_backup/
+.workbuddy/
+
+# ===== IDE / 用户文件 =====
+.vs/
+*.user
+*.suo
+*.DotSettings.user

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>缩略图预热器 — 20 目录布局方案</title>
+<style>
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --surface-2: #fafaf8;
+    --border: rgba(0,0,0,.12);
+    --border-strong: rgba(0,0,0,.22);
+    --text: #1a1a19;
+    --text-2: #6b6b68;
+    --text-3: #999994;
+    --info-bg: #E6F1FB;
+    --info-bd: #B5D4F4;
+    --info: #185FA5;
+    --warn-bg: #FAEEDA;
+    --warn-bd: #FAC775;
+    --warn: #854F0B;
+    --danger-bg: #FCEBEB;
+    --danger-bd: #F7C1C1;
+    --danger: #A32D2D;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 6px; }
+  .sub { font-size: 13px; color: var(--text-2); margin: 0 0 24px; }
+
+  h2 { font-size: 16px; font-weight: 500; margin: 32px 0 4px; }
+  h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--info-bg); color: var(--info);
+    font-size: 12px; margin-right: 8px; vertical-align: 1px;
+  }
+  .lead { font-size: 13px; color: var(--text-2); margin: 6px 0 14px; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; margin-bottom: 16px;
+  }
+  button {
+    font: inherit; font-size: 13px;
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button:hover { background: var(--surface-2); }
+  button.active { background: var(--info-bg); border-color: var(--info-bd); color: var(--info); }
+  .spacer { flex: 1; }
+  .hint { font-size: 12px; color: var(--text-3); }
+
+  .list { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .list.scroll { max-height: 460px; overflow-y: auto; }
+
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .row:last-child { border-bottom: none; }
+  .row:hover { background: var(--surface-2); }
+  .row.selected { background: var(--info-bg); border-left: 3px solid var(--info); padding-left: 12px; }
+  .row.dead { background: var(--danger-bg); border-left: 3px solid var(--danger); padding-left: 12px; }
+  .row.dead .path { text-decoration: line-through; color: var(--text-2); }
+
+  .cb {
+    width: 15px; height: 15px; flex-shrink: 0;
+    border: 1.5px solid var(--border-strong); border-radius: 4px;
+  }
+  .cb.on { background: var(--info); border-color: var(--info); }
+  .cb.dis { border-style: dashed; opacity: .45; }
+
+  .body { min-width: 0; flex: 1; }
+  .path {
+    font-size: 13px; font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .meta {
+    font-size: 12px; color: var(--text-2);
+    display: flex; gap: 16px; flex-wrap: wrap; margin-top: 3px;
+  }
+  .meta.danger { color: var(--danger); margin-top: 3px; }
+
+  /* compact override */
+  .list.compact .row { padding: 6px 12px; gap: 10px; }
+  .list.compact .body { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .list.compact .path { font-size: 12px; font-weight: 400; }
+  .list.compact .meta { display: none; }
+  .list.compact .meta-inline { display: block; }
+  .meta-inline { display: none; font-size: 11px; color: var(--text-3); flex-shrink: 0; }
+
+  .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .actions button { font-size: 12px; padding: 3px 9px; }
+  .actions button.primary { color: var(--info); border-color: var(--info-bd); }
+
+  .stats {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    padding: 10px 15px; border-top: 1px solid var(--border);
+    background: var(--surface-2); font-size: 12px; color: var(--text-2);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 500; font-size: 12px; color: var(--text-2); background: var(--surface-2); }
+  tr:last-child td { border-bottom: none; }
+  td.yes { color: #0F6E56; }
+  td.no { color: var(--danger); }
+  .cmp { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+  .note {
+    border-left: 3px solid var(--warn); background: var(--warn-bg);
+    padding: 12px 15px; border-radius: var(--radius);
+    font-size: 13px; line-height: 1.7; margin-top: 14px;
+  }
+  .note strong { font-weight: 500; color: var(--warn); }
+  code {
+    font-family: Consolas, "Courier New", monospace; font-size: 12px;
+    background: var(--surface-2); padding: 1px 5px; border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+  .foot { font-size: 12px; color: var(--text-3); margin-top: 32px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>20 个目录怎么放</h1>
+  <p class="sub">宽松列表在目录数变多后会撑爆屏面。下面是三种处理思路的可交互对比，点按钮切换，点行可选中。</p>
+
+  <h2><span class="num">1</span>方案对比</h2>
+  <p class="lead">先看结论，再看交互演示。</p>
+
+  <div class="cmp">
+    <table>
+      <thead>
+        <tr><th style="width:22%">方案</th><th style="width:30%">做法</th><th style="width:26%">优点</th><th style="width:22%">缺点</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>A 自动降级</strong></td>
+          <td>宽松列表加固定高度 + 滚动条；目录数超过阈值（如 12 个）时状态栏提示可切紧凑模式</td>
+          <td>改动最小，保留宽松可读性</td>
+          <td>20 个目录仍需滚动约 2 屏</td>
+        </tr>
+        <tr>
+          <td><strong>B 分组折叠</strong></td>
+          <td>按首级目录/盘符自动分组（<code>D:\</code>、<code>E:\</code>…），组可折叠展开，默认展开有失效目录的组</td>
+          <td>20 个目录折成 3~5 组，一目了然</td>
+          <td>多一层操作，实现量最大</td>
+        </tr>
+        <tr>
+          <td><strong>C 双模式 + 搜索</strong></td>
+          <td>宽松/紧凑自由切换，顶部加搜索框按路径过滤；紧凑模式一屏可见约 18 个</td>
+          <td>兼顾少量与大量场景，实现简单</td>
+          <td>紧凑模式牺牲可读性</td>
+        </tr>
+        <tr>
+          <td><strong>推荐</strong></td>
+          <td colspan="3" style="color:#0F6E56">先做 <strong>C</strong>（双模式 + 搜索 + 滚动），在状态栏加一条「目录较多，可切换紧凑模式」的轻提示。若后续实际使用中 20 个以上成为常态，再叠加 <strong>B</strong> 的分组折叠。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="num">2</span>交互演示</h2>
+  <p class="lead">同一份 20 目录数据，切换模式与筛选，看屏面占用差别。</p>
+
+  <div class="toolbar">
+    <button class="active" data-mode="loose">宽松模式</button>
+    <button data-mode="compact">紧凑模式</button>
+    <span style="width:1px;height:20px;background:var(--border-strong);margin:0 4px;"></span>
+    <input id="q" type="text" placeholder="按路径筛选…" style="font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:8px;width:220px;background:var(--surface);color:var(--text)">
+    <button id="showDead">只看失效</button>
+    <button id="reset">重置</button>
+    <span class="spacer"></span>
+    <span class="hint" id="counter">共 20 个目录</span>
+  </div>
+
+  <div class="panel" style="padding:0;overflow:hidden">
+    <div class="list scroll" id="list"></div>
+    <div class="stats">
+      <span id="stFiles">—</span>
+      <span id="stSelected">—</span>
+      <span id="stDead">—</span>
+      <span id="stTip" style="color:var(--warn)"></span>
+    </div>
+  </div>
+
+  <div class="note" id="dynNote">
+    <strong>当前提示：</strong><span id="noteText">目录数量适中，宽松模式可读性最佳。</span>
+  </div>
+
+  <h2><span class="num">3</span>屏面占用实测</h2>
+  <p class="lead">以 900 × 600 DIP 的窗口计算，列表区可用高度约 300 DIP。</p>
+  <div class="cmp">
+    <table>
+      <thead><tr><th>模式</th><th>单行高度</th><th>一屏可见</th><th>20 个目录</th></tr></thead>
+      <tbody>
+        <tr><td>宽松</td><td>约 62 DIP</td><td>约 5 个</td><td class="no">需滚动 4 屏</td></tr>
+        <tr><td>紧凑</td><td>约 30 DIP</td><td>约 10 个</td><td class="no">需滚动 2 屏</td></tr>
+        <tr><td>紧凑 + 分组折叠</td><td>约 30 DIP</td><td>约 10 个</td><td class="yes">3~5 组，一屏内</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="foot">缩略图预热器 · 界面方案讨论稿 · 未开发</p>
+</div>
+
+<script>
+const dirs = [
+  { p: "D:\\Photos",              n: 24318, t: "照片", u: "09-28 22:10" },
+  { p: "D:\\Photos\\2024",        n: 6210,  t: "照片", u: "09-28 22:10" },
+  { p: "D:\\Camera RAW",          n: 2140,  t: "RAW",  u: "从未预热", dead: "目录不存在或已改名" },
+  { p: "E:\\Video",               n: 386,   t: "视频", u: "09-28 23:04" },
+  { p: "E:\\Video\\4K",           n: 74,    t: "视频", u: "09-28 23:04" },
+  { p: "D:\\工作\\截图",           n: 3902,  t: "图片", u: "09-27 19:22" },
+  { p: "D:\\工作\\素材库",         n: 8814,  t: "混合", u: "09-26 14:08" },
+  { p: "C:\\Users\\CheN\\Pictures", n: 1204, t: "图片", u: "09-25 08:41" },
+  { p: "F:\\备份照片\\2022",       n: 4431,  t: "照片", u: "09-20 11:30", dead: "所在磁盘未挂载" },
+  { p: "F:\\备份照片\\2023",       n: 5092,  t: "照片", u: "09-20 11:30", dead: "所在磁盘未挂载" },
+  { p: "D:\\设计\\参考图",         n: 2260,  t: "图片", u: "09-18 16:55" },
+  { p: "D:\\设计\\输出",           n: 512,   t: "图片", u: "09-18 16:55" },
+  { p: "E:\\录屏",                n: 128,   t: "视频", u: "09-15 21:12" },
+  { p: "D:\\旧手机照片",           n: 9930,  t: "照片", u: "09-12 10:03" },
+  { p: "D:\\旧手机照片\\2019",     n: 3310,  t: "照片", u: "09-12 10:03" },
+  { p: "D:\\壁纸",                n: 842,   t: "图片", u: "09-08 07:44" },
+  { p: "E:\\下载\\图片",           n: 632,   t: "图片", u: "09-05 13:20" },
+  { p: "D:\\扫描件",              n: 1094,  t: "图片", u: "09-01 09:15" },
+  { p: "D:\\商品图",              n: 2760,  t: "图片", u: "08-28 15:37" },
+  { p: "D:\\旅行\\2021西北",       n: 4180,  t: "照片", u: "08-20 18:02" }
+];
+
+let mode = "loose";
+let query = "";
+let deadOnly = false;
+const picked = new Set([0]);
+
+const listEl = document.getElementById("list");
+const counter = document.getElementById("counter");
+
+function visible() {
+  return dirs.map((d, i) => ({ ...d, i })).filter(d => {
+    if (deadOnly && !d.dead) return false;
+    if (query && !d.p.toLowerCase().includes(query.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function render() {
+  const rows = visible();
+  listEl.className = "list scroll" + (mode === "compact" ? " compact" : "");
+
+  if (!rows.length) {
+    listEl.innerHTML = '<div class="row" style="cursor:default;color:var(--text-3)">没有匹配的目录</div>';
+  } else {
+    listEl.innerHTML = rows.map(d => {
+      const sel = picked.has(d.i) && !d.dead;
+      const cls = "row" + (d.dead ? " dead" : (sel ? " selected" : ""));
+      const cbCls = "cb" + (d.dead ? " dis" : (sel ? " on" : ""));
+      const meta = d.dead
+        ? `<div class="meta danger"><span>${d.dead}</span><span>记录保留 ${d.n.toLocaleString()} 文件</span></div>`
+        : `<div class="meta"><span>${d.n.toLocaleString()} 文件</span><span>${d.t}</span><span>上次预热 ${d.u}</span></div>`;
+      const inline = d.dead
+        ? `<span class="meta-inline" style="color:var(--danger)">失效</span>`
+        : `<span class="meta-inline">${d.n.toLocaleString()}</span>`;
+      const act = d.dead
+        ? `<div class="actions"><button class="primary">重新定位</button><button>移除</button></div>`
+        : (sel ? `<span style="font-size:12px;color:var(--info);flex-shrink:0">已选</span>` : "");
+      return `<div class="${cls}" data-i="${d.i}">
+        <div class="${cbCls}"></div>
+        <div class="body">
+          <div class="path">${d.p}</div>
+          ${meta}
+          ${mode === "compact" ? inline : ""}
+        </div>
+        ${act}
+      </div>`;
+    }).join("");
+  }
+
+  const total = dirs.filter(d => !d.dead).reduce((s, d) => s + d.n, 0);
+  const deadCnt = dirs.filter(d => d.dead).length;
+  const selCnt = [...picked].filter(i => !dirs[i].dead).length;
+  document.getElementById("stFiles").textContent = `待预热 ${total.toLocaleString()} 文件`;
+  document.getElementById("stSelected").textContent = `已选 ${selCnt} 个目录`;
+  document.getElementById("stDead").textContent = deadCnt ? `${deadCnt} 个目录失效` : "";
+  document.getElementById("stTip").textContent = dirs.length > 12 ? "目录较多，建议切换紧凑模式" : "";
+  counter.textContent = `显示 ${rows.length} / ${dirs.length} 个`;
+
+  const noteText = document.getElementById("noteText");
+  if (dirs.length > 12) {
+    noteText.textContent = "共 " + dirs.length + " 个目录——宽松模式一屏仅约 5 个，需滚动 4 屏；紧凑模式一屏约 10 个，需滚动 2 屏。建议启用分组折叠，或日常使用紧凑模式。";
+  } else {
+    noteText.textContent = "目录数量适中，宽松模式可读性最佳。";
+  }
+}
+
+listEl.addEventListener("click", e => {
+  const row = e.target.closest(".row");
+  if (!row || !row.dataset.i) return;
+  const i = +row.dataset.i;
+  if (dirs[i].dead) return;
+  if (e.target.tagName === "BUTTON") return;
+  if (e.target.classList.contains("cb") && picked.has(i)) picked.delete(i);
+  else if (e.target.classList.contains("cb")) picked.add(i);
+  else if (picked.has(i)) picked.delete(i);
+  else picked.add(i);
+  render();
+});
+
+document.querySelectorAll("[data-mode]").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("[data-mode]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    mode = b.dataset.mode;
+    render();
+  });
+});
+
+document.getElementById("q").addEventListener("input", e => { query = e.target.value; render(); });
+document.getElementById("showDead").addEventListener("click", e => {
+  deadOnly = !deadOnly;
+  e.target.classList.toggle("active", deadOnly);
+  render();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  query = ""; deadOnly = false; mode = "loose";
+  document.getElementById("q").value = "";
+  document.getElementById("showDead").classList.remove("active");
+  document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("active", x.dataset.mode === "loose"));
+  picked.clear(); picked.add(0);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

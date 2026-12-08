@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>EngineTest</AssemblyName>
+    <RootNamespace>EngineTest</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\ThumbWarm\Core\StaWorkQueue.cs" />
+    <Compile Include="..\..\src\ThumbWarm\Core\ShellThumbnail.cs" />
+    <Compile Include="..\..\src\ThumbWarm\Core\WarmEngine.cs" />
+    <Compile Include="..\..\src\ThumbWarm\Core\AppState.cs" />
+  </ItemGroup>
+</Project>
