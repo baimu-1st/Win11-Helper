@@ -9,7 +9,7 @@
     <RootNamespace>Win11Toolbox</RootNamespace>
     <AssemblyName>Win11Toolbox</AssemblyName>
     <!-- v1.7：右键菜单按位置分标签；应用包菜单项入列；改完自动重启资源管理器；图标叠加体检 -->
-    <Version>1.7.0</Version>
+    <Version>1.8.0</Version>
     <Product>Win11 工具箱</Product>
     <Company>baimudakafei</Company>
     <ApplicationManifest>app.manifest</ApplicationManifest>
